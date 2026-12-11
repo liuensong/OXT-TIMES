@@ -106,7 +106,7 @@ oxt-times/
 
 由于扩展以「加载已解压的扩展程序」方式安装，Chrome 不会自动更新它，看到「有新版本」提示后需手动替换：
 
-0. git clone
+0. git clone https://github.com/liuensong/OXT-TIMES.git
 1. 点击 popup 底部的橙色「有新版本 x.y.z ↗」，进入该版本的 GitHub Release 页面
 2. 下载 Release 附件中的源码包（如 `Source code (zip)`）并解压
 3. 打开 `chrome://extensions/`，找到「牛马工时小助手」
