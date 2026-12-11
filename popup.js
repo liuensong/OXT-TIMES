@@ -610,7 +610,8 @@ async function checkUpdate(current) {
     if (!latest || !isNewer(latest, current)) return;
     const a = document.createElement("a");
     a.className = "footer-link footer-update";
-    a.href = `https://github.com/${REPO}#-${encodeURIComponent("用户升级步骤")}`;
+    // 新版本下载地址：该版本 tag 的 GitHub Release 页面
+    a.href = `https://github.com/${REPO}/releases/tag/${encodeURIComponent(latest)}`;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.title = `发现新版本 ${latest}，点击前往下载更新`;
