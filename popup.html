@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>牛马工时小助手 | OXH TIMES</title>
+<style>
+*{
+  box-sizing:border-box;
+  font-family:system-ui,sans-serif;
+  font-size:13px;
+  line-height:1.6;
+}
+body{
+  width:max-content;
+  min-width:540px;
+  padding:14px;
+  margin:0;
+  background:#f4f7fa;
+}
+.app-header{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding-bottom:10px;
+  margin-bottom:12px;
+  position:relative;
+}
+.app-header::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#7c98e2 0%,#9ad0f5 45%,#e5eaf2 85%,rgba(229,234,242,0) 100%);
+}
+.app-icon{
+  width:20px;
+  height:20px;
+  border-radius:4px;
+  object-fit:contain;
+}
+.app-name-cn{
+  font-size:14px;
+  font-weight:700;
+  color:#223;
+}
+.app-name-sep{
+  color:#c5cdd8;
+}
+.app-name-en{
+  font-size:12px;
+  letter-spacing:0.5px;
+  color:#7c8aa0;
+}
+.app-footer{
+  margin-top:10px;
+  text-align:center;
+  font-size:11px;
+  color:#b3bbc6;
+}
+.footer-sep{
+  margin:0 6px;
+  color:#d0d6de;
+}
+.ctrl-bar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.ctrl-group{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  border-radius:6px;
+  overflow:hidden;
+}
+th,td{
+  border:1px solid #e5e7eb;
+  padding:7px;
+  text-align:center;
+}
+th{
+  background:#edf2fc;
+  font-weight:600;
+  color:#333;
+}
+tr:nth-child(even){
+  background:#f9fafb;
+}
+tr:hover{
+  background:#f0f7ff;
+}
+tr.today-row{
+  background:#eef7ff;
+}
+tr.weekend-row,
+tr.weekend-row:nth-child(even),
+tr.weekend-row:hover{
+  background:#fafbfc;
+  color:#c0c6d0;
+}
+tr.weekend-row td{
+  padding:2px 7px;
+  font-size:11px;
+  line-height:1.2;
+}
+input,select,button{
+  padding:5px 6px;
+  border:1px solid #d1d5db;
+  border-radius:4px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:#7c98e2;
+}
+input.is-suggest{
+  border-color:#7cc9a0;
+  background:#f0fbf5;
+  color:#229955;
+  font-weight:600;
+}
+input.invalid,
+input.is-suggest.invalid{
+  border-color:#e05252;
+  background:#fff5f5;
+  color:#c00;
+}
+input.is-default{
+  border-color:#8fb4e8;
+  background:#f2f7fe;
+  color:#3377bb;
+  font-weight:600;
+}
+input.inp-default{
+  width:74px;
+  text-align:center;
+  padding-right:22px;
+}
+input[type="text"].inp-start,
+input[type="text"].inp-end{
+  width:98px;
+  text-align:center;
+  padding-right:22px;
+}
+/* 仿原生 number spinner：箭头贴在输入框内侧右缘的竖条里 */
+.time-wrap{
+  position:relative;
+  display:inline-block;
+}
+.time-step{
+  position:absolute;
+  top:1px;
+  right:1px;
+  bottom:1px;
+  width:17px;
+  display:flex;
+  flex-direction:column;
+  border-left:1px solid #d1d5db;
+  border-radius:0 3px 3px 0;
+  overflow:hidden;
+}
+.time-step button{
+  flex:1;
+  padding:0;
+  border:none;
+  border-radius:0;
+  background:#f3f4f6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.time-step button::before{
+  content:"";
+  border-left:3.5px solid transparent;
+  border-right:3.5px solid transparent;
+}
+.time-step .step-up::before{
+  border-bottom:4px solid #6b7280;
+}
+.time-step .step-down::before{
+  border-top:4px solid #6b7280;
+}
+.time-step button + button{
+  border-top:1px solid #d1d5db;
+}
+.time-step button:hover{
+  background:#e5e7eb;
+}
+.row-reset{
+  padding:3px 8px;
+  font-size:12px;
+  color:#888;
+}
+.row-reset:hover{
+  background:#ffe9e6;
+  color:#c00;
+}
+input:disabled{
+  background:#eee;
+  color:#777;
+  cursor:not-allowed;
+}
+button{
+  cursor:pointer;
+  background:#fff;
+  transition:background 0.15s;
+}
+button:hover{
+  background:#f3f4f6;
+}
+#resetWeek:hover{
+  background:#ffe9e6;
+}
+#exportCsv:hover{
+  background:#e8f6ef;
+}
+.info{
+  background:#fff;
+  padding:10px 12px;
+  border-radius:6px;
+  margin-top:14px;
+  color:#333;
+}
+/* 汇总三项等宽平铺整行 */
+.stat-grid{
+  display:flex;
+  gap:10px;
+}
+.stat-item{
+  flex:1;
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:5px;
+  padding:8px 10px;
+  background:#f6f8fb;
+  border:1px solid #e7ecf3;
+  border-radius:6px;
+  white-space:nowrap;
+}
+.stat-label{
+  font-weight:600;
+  font-size:12px;
+  color:#667085;
+}
+.stat-value{
+  font-weight:700;
+  font-size:16px;
+  color:#223;
+}
+.text-green,
+.stat-value.text-green{
+  color:#229955;
+}
+.text-red,
+.stat-value.text-red{
+  color:#c00;
+}
+.text-orange{
+  color:#cc7722;
+}
+.text-gray{
+  color:#777;
+}
+</style>
+</head>
+<body>
+<div class="app-header">
+  <img src="icon48.png" alt="OXH TIMES" class="app-icon">
+  <span class="app-name-cn">牛马工时小助手</span>
+  <span class="app-name-sep">|</span>
+  <span class="app-name-en">OXH TIMES</span>
+</div>
+<div class="ctrl-bar">
+  <div class="ctrl-group">
+    <button id="prevWeek">上一周</button>
+    <span id="weekLabel"></span>
+    <button id="nextWeek">下一周</button>
+  </div>
+  <div class="ctrl-group">
+    <label>默认上班:<span class="time-wrap"><input id="defStart" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="inp-default"><span class="time-step"><button type="button" class="step-up" title="+1 分钟"></button><button type="button" class="step-down" title="-1 分钟"></button></span></span></label>
+    <label>默认下班:<span class="time-wrap"><input id="defEnd" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="inp-default"><span class="time-step"><button type="button" class="step-up" title="+1 分钟"></button><button type="button" class="step-down" title="-1 分钟"></button></span></span></label>
+  </div>
+  <div class="ctrl-group">
+    <label>目标日均(h):<input id="targetInput" type="number" step="0.1" min="0" max="24"></label>
+  </div>
+  <div class="ctrl-group">
+    <button id="resetWeek">重置本周</button>
+    <button id="exportCsv">导出CSV</button>
+  </div>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>日期</th>
+      <th>星期</th>
+      <th>上班</th>
+      <th>下班</th>
+      <th>状态</th>
+      <th>当日工时</th>
+      <th>操作</th>
+    </tr>
+  </thead>
+  <tbody id="tb"></tbody>
+</table>
+
+<div class="info" id="summary"></div>
+
+<div class="app-footer">
+  <span>© <span id="footerYear"></span> liuns</span>
+  <span class="footer-sep">·</span>
+  <span>OXH TIMES 牛马工时小助手</span>
+  <span class="footer-sep">·</span>
+  <span>All Rights Reserved</span>
+  <span id="footerVersion"></span>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>
+
