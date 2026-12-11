@@ -555,17 +555,27 @@ async function render() {
 }
 
 document.getElementById("footerYear").textContent = new Date().getFullYear();
-// 版本号取自 manifest，读取失败（如本地直接打开）时留空
+const REPO = "liuensong/OXT-TIMES";
+// 版本号取自 manifest，读取失败（如本地直接打开）时留空；点击版本号前往该版本的 Release 页面
 let currentVersion = "";
 try {
   currentVersion = chrome.runtime.getManifest().version || "";
-  document.getElementById("footerVersion").textContent = currentVersion ? ` · v${currentVersion}` : "";
+  const versionEl = document.getElementById("footerVersion");
+  if (currentVersion) {
+    const a = document.createElement("a");
+    a.className = "footer-link";
+    a.href = `https://github.com/${REPO}/releases/tag/${encodeURIComponent(currentVersion)}`;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = `当前版本 ${currentVersion}，点击查看该版本`;
+    a.textContent = ` · v${currentVersion}`;
+    versionEl.replaceChildren(a);
+  }
 } catch (e) {
   document.getElementById("footerVersion").textContent = "";
 }
 
 // ---- 版本更新检查：异步读取 GitHub tags，有新版本时在版本号后追加可点击的升级入口 ----
-const REPO = "liuensong/OXT-TIMES";
 const UPDATE_CACHE_KEY = `${STORAGE_PREFIX}:update`;
 // 6 小时内复用上次结果，避免频繁打开弹窗耗尽 GitHub API 匿名配额（60 次/小时）
 const UPDATE_TTL = 6 * 60 * 60 * 1000;
