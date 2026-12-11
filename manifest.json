@@ -1,7 +1,7 @@
 {
   "name": "牛马工时小助手",
   "short_name": "OXH TIMES",
-  "version": "1.0.4",
+  "version": "1.0.3",
   "manifest_version": 3,
   "description": "OXH TIMES - 周考勤工时统计，自动核算日均工时，支持多周记录、导出CSV",
   "permissions": ["storage"],
