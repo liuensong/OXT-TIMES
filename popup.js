@@ -498,11 +498,71 @@ async function render() {
 
 document.getElementById("footerYear").textContent = new Date().getFullYear();
 // 版本号取自 manifest，读取失败（如本地直接打开）时留空
+let currentVersion = "";
 try {
-  const v = chrome.runtime.getManifest().version;
-  document.getElementById("footerVersion").textContent = v ? ` · v${v}` : "";
+  currentVersion = chrome.runtime.getManifest().version || "";
+  document.getElementById("footerVersion").textContent = currentVersion ? ` · v${currentVersion}` : "";
 } catch (e) {
   document.getElementById("footerVersion").textContent = "";
 }
 
+// ---- 版本更新检查：异步读取 GitHub tags，有新版本时在版本号后追加可点击的升级入口 ----
+const REPO = "liuensong/OXT-TIMES";
+const UPDATE_CACHE_KEY = `${STORAGE_PREFIX}:update`;
+// 6 小时内复用上次结果，避免频繁打开弹窗耗尽 GitHub API 匿名配额（60 次/小时）
+const UPDATE_TTL = 6 * 60 * 60 * 1000;
+
+// 解析 1.2.3 / v1.2.3，返回 [major, minor, patch]；非语义化版本返回 null
+function parseSemver(v) {
+  const m = /(\d+)\.(\d+)\.(\d+)/.exec(v ?? "");
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+function isNewer(latest, current) {
+  const a = parseSemver(latest);
+  const b = parseSemver(current);
+  if (!a || !b) return false;
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) return a[i] > b[i];
+  }
+  return false;
+}
+// tags 接口不保证按版本号排序，取其中语义化版本最大的一个
+async function fetchLatestTag() {
+  const res = await fetch(`https://api.github.com/repos/${REPO}/tags?per_page=100`, {
+    headers: { Accept: "application/vnd.github+json" }
+  });
+  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+  const tags = await res.json();
+  let latest = null;
+  for (const t of tags) {
+    if (parseSemver(t.name) && (!latest || isNewer(t.name, latest))) latest = t.name;
+  }
+  return latest;
+}
+async function checkUpdate(current) {
+  const el = document.getElementById("footerUpdate");
+  if (!el || !current) return;
+  try {
+    const cache = (await chrome.storage.local.get(UPDATE_CACHE_KEY))[UPDATE_CACHE_KEY];
+    let latest = cache?.latest;
+    if (!cache || Date.now() - cache.at > UPDATE_TTL) {
+      latest = await fetchLatestTag();
+      await chrome.storage.local.set({ [UPDATE_CACHE_KEY]: { at: Date.now(), latest } });
+    }
+    if (!latest || !isNewer(latest, current)) return;
+    const a = document.createElement("a");
+    a.className = "footer-link footer-update";
+    // 仓库没有 GitHub Release 时 releases/tag 页面会 404，tag 源码页始终可访问
+    a.href = `https://github.com/${REPO}/tree/${encodeURIComponent(latest)}`;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.title = `发现新版本 ${latest}，点击前往下载更新`;
+    a.textContent = ` · 有新版本 ${latest} ↗`;
+    el.replaceChildren(a);
+  } catch (e) {
+    // 网络异常或 API 限流时静默忽略，不影响正常使用
+  }
+}
+
+checkUpdate(currentVersion);
 render();
