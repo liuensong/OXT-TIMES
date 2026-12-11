@@ -552,8 +552,7 @@ async function checkUpdate(current) {
     if (!latest || !isNewer(latest, current)) return;
     const a = document.createElement("a");
     a.className = "footer-link footer-update";
-    // 仓库没有 GitHub Release 时 releases/tag 页面会 404，tag 源码页始终可访问
-    a.href = `https://github.com/${REPO}/tree/${encodeURIComponent(latest)}`;
+    a.href = `https://github.com/${REPO}/releases/tag/${encodeURIComponent(latest)}`;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.title = `发现新版本 ${latest}，点击前往下载更新`;
