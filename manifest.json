@@ -1,16 +1,16 @@
 {
   "name": "牛马工时小助手",
   "short_name": "OXH TIMES",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "manifest_version": 3,
   "description": "OXH TIMES - 周考勤工时统计，自动核算日均工时，支持多周记录、导出CSV",
   "permissions": ["storage"],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
-      "16": "icon16.png",
-      "48": "icon48.png",
-      "128": "icon128.png"
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
     }
   }
 }

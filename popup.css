@@ -1,0 +1,299 @@
+*{
+  box-sizing:border-box;
+  font-family:system-ui,sans-serif;
+  font-size:13px;
+  line-height:1.6;
+}
+body{
+  width:max-content;
+  /* Chrome 弹窗最大 800px；不限制的话 ctrl-bar 按“不换行一行”撑宽 body，导致横向滚动 */
+  max-width:800px;
+  min-width:540px;
+  padding:14px;
+  margin:0;
+  background:#f4f7fa;
+}
+/* 弹窗内容自适应宽高：不允许出现滚动条，超出部分直接隐藏 */
+html,body{
+  overflow:hidden;
+}
+.app-header{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding-bottom:10px;
+  margin-bottom:12px;
+  position:relative;
+}
+.app-header::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:2px;
+  border-radius:2px;
+  background:linear-gradient(90deg,#7c98e2 0%,#9ad0f5 45%,#e5eaf2 85%,rgba(229,234,242,0) 100%);
+}
+.app-icon{
+  width:20px;
+  height:20px;
+  border-radius:4px;
+  object-fit:contain;
+}
+.app-name-cn{
+  font-size:14px;
+  font-weight:700;
+  color:#223;
+}
+.app-name-sep{
+  color:#c5cdd8;
+}
+.app-name-en{
+  font-size:12px;
+  letter-spacing:0.5px;
+  color:#7c8aa0;
+}
+.app-footer{
+  margin-top:10px;
+  text-align:center;
+  font-size:11px;
+  color:#b3bbc6;
+}
+.footer-sep{
+  margin:0 6px;
+  color:#d0d6de;
+}
+.footer-link{
+  color:#b3bbc6;
+  text-decoration:none;
+}
+.footer-link:hover{
+  color:#7c98e2;
+}
+.footer-update{
+  color:#cc7722;
+  font-weight:600;
+}
+.footer-update:hover{
+  color:#a85f14;
+}
+.ctrl-bar{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:nowrap;
+  margin-bottom:12px;
+}
+.ctrl-group{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+/* 周切换箭头按钮：紧凑正方形 */
+.week-nav{
+  width:26px;
+  padding:3px 0;
+  font-size:14px;
+  line-height:1;
+  text-align:center;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  background:#fff;
+  border-radius:6px;
+  overflow:hidden;
+}
+th,td{
+  border:1px solid #e5e7eb;
+  padding:5px 6px;
+  text-align:center;
+  white-space:nowrap;
+}
+th{
+  background:#edf2fc;
+  font-weight:600;
+  color:#333;
+}
+tr:nth-child(even){
+  background:#f9fafb;
+}
+tr:hover{
+  background:#f0f7ff;
+}
+tr.today-row{
+  background:#eef7ff;
+}
+tr.weekend-row,
+tr.weekend-row:nth-child(even),
+tr.weekend-row:hover{
+  background:#fafbfc;
+  color:#c0c6d0;
+}
+tr.weekend-row td{
+  padding:2px 7px;
+  font-size:11px;
+  line-height:1.2;
+}
+input,select,button{
+  padding:5px 6px;
+  border:1px solid #d1d5db;
+  border-radius:4px;
+  outline:none;
+}
+input:focus,select:focus{
+  border-color:#7c98e2;
+}
+input.is-suggest{
+  border-color:#7cc9a0;
+  background:#f0fbf5;
+  color:#229955;
+  font-weight:600;
+}
+input.invalid,
+input.is-suggest.invalid{
+  border-color:#e05252;
+  background:#fff5f5;
+  color:#c00;
+}
+input.is-default{
+  border-color:#8fb4e8;
+  background:#f2f7fe;
+  color:#3377bb;
+  font-weight:600;
+}
+input.inp-default{
+  width:74px;
+  text-align:center;
+  padding-right:22px;
+}
+input[type="text"].inp-start,
+input[type="text"].inp-end{
+  width:74px;
+  text-align:center;
+  padding-right:20px;
+}
+/* 仿原生 number spinner：箭头贴在输入框内侧右缘的竖条里 */
+.time-wrap{
+  position:relative;
+  display:inline-block;
+}
+.time-step{
+  position:absolute;
+  top:1px;
+  right:1px;
+  bottom:1px;
+  width:17px;
+  display:flex;
+  flex-direction:column;
+  border-left:1px solid #d1d5db;
+  border-radius:0 3px 3px 0;
+  overflow:hidden;
+}
+.time-step button{
+  flex:1;
+  padding:0;
+  border:none;
+  border-radius:0;
+  background:#f3f4f6;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.time-step button::before{
+  content:"";
+  border-left:3.5px solid transparent;
+  border-right:3.5px solid transparent;
+}
+.time-step .step-up::before{
+  border-bottom:4px solid #6b7280;
+}
+.time-step .step-down::before{
+  border-top:4px solid #6b7280;
+}
+.time-step button + button{
+  border-top:1px solid #d1d5db;
+}
+.time-step button:hover{
+  background:#e5e7eb;
+}
+.row-reset{
+  padding:2px 6px;
+  font-size:12px;
+  color:#888;
+}
+.row-reset:hover{
+  background:#ffe9e6;
+  color:#c00;
+}
+input:disabled{
+  background:#eee;
+  color:#777;
+  cursor:not-allowed;
+}
+button{
+  cursor:pointer;
+  background:#fff;
+  transition:background 0.15s;
+}
+button:hover{
+  background:#f3f4f6;
+}
+#resetWeek:hover{
+  background:#ffe9e6;
+}
+#exportBackup:hover{
+  background:#e8f6ef;
+}
+.info{
+  background:#fff;
+  padding:10px 12px;
+  border-radius:6px;
+  margin-top:14px;
+  color:#333;
+}
+/* 汇总三项等宽平铺整行 */
+.stat-grid{
+  display:flex;
+  gap:10px;
+}
+.stat-item{
+  flex:1;
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:5px;
+  padding:8px 10px;
+  background:#f6f8fb;
+  border:1px solid #e7ecf3;
+  border-radius:6px;
+  white-space:nowrap;
+}
+.stat-label{
+  font-weight:600;
+  font-size:12px;
+  color:#667085;
+}
+.stat-value{
+  font-weight:700;
+  font-size:16px;
+  color:#223;
+}
+.text-green,
+.stat-value.text-green{
+  color:#229955;
+}
+.text-red,
+.stat-value.text-red{
+  color:#c00;
+}
+.text-orange{
+  color:#cc7722;
+}
+.text-gray{
+  color:#777;
+}
+.hidden{
+  display:none;
+}

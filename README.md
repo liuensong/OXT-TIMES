@@ -2,6 +2,8 @@
 
 Chrome 扩展（Manifest V3），按周统计考勤工时，自动核算日均工时与剩余工时，并给出建议下班时间。
 
+![牛马工时小助手界面截图](screenshots/popup.png)
+
 ---
 
 ## ✨ 功能特性
@@ -84,9 +86,11 @@ Chrome 扩展（Manifest V3），按周统计考勤工时，自动核算日均�
 ```
 oxt-times/
 ├── manifest.json   # 扩展清单（MV3，权限：storage）
-├── popup.html      # 弹窗界面与样式
-├── popup.js        # 全部业务逻辑（时间处理、计算、存储、导出）
-├── icon*.png       # 扩展图标
+├── popup.html      # 弹窗界面结构
+├── popup.css       # 弹窗样式
+├── popup.js        # 全部业务逻辑（时间处理、计算、存储、备份/恢复）
+├── icons/          # 扩展图标（icon16/48/128.png，icon.png 为原始大图）
+├── screenshots/    # README 用的界面截图
 └── README.md
 ```
 
