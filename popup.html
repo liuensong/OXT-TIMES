@@ -12,10 +12,16 @@
 }
 body{
   width:max-content;
+  /* Chrome 弹窗最大 800px；不限制的话 ctrl-bar 按“不换行一行”撑宽 body，导致横向滚动 */
+  max-width:800px;
   min-width:540px;
   padding:14px;
   margin:0;
   background:#f4f7fa;
+}
+/* 弹窗内容自适应宽高：不允许出现滚动条，超出部分直接隐藏 */
+html,body{
+  overflow:hidden;
 }
 .app-header{
   display:flex;
@@ -82,13 +88,21 @@ body{
   display:flex;
   gap:10px;
   align-items:center;
-  flex-wrap:wrap;
+  flex-wrap:nowrap;
   margin-bottom:12px;
 }
 .ctrl-group{
   display:flex;
   gap:8px;
   align-items:center;
+}
+/* 周切换箭头按钮：紧凑正方形 */
+.week-nav{
+  width:26px;
+  padding:3px 0;
+  font-size:14px;
+  line-height:1;
+  text-align:center;
 }
 table{
   width:100%;
@@ -99,8 +113,9 @@ table{
 }
 th,td{
   border:1px solid #e5e7eb;
-  padding:7px;
+  padding:5px 6px;
   text-align:center;
+  white-space:nowrap;
 }
 th{
   background:#edf2fc;
@@ -161,9 +176,9 @@ input.inp-default{
 }
 input[type="text"].inp-start,
 input[type="text"].inp-end{
-  width:98px;
+  width:74px;
   text-align:center;
-  padding-right:22px;
+  padding-right:20px;
 }
 /* 仿原生 number spinner：箭头贴在输入框内侧右缘的竖条里 */
 .time-wrap{
@@ -210,7 +225,7 @@ input[type="text"].inp-end{
   background:#e5e7eb;
 }
 .row-reset{
-  padding:3px 8px;
+  padding:2px 6px;
   font-size:12px;
   color:#888;
 }
@@ -234,7 +249,7 @@ button:hover{
 #resetWeek:hover{
   background:#ffe9e6;
 }
-#exportCsv:hover{
+#exportBackup:hover{
   background:#e8f6ef;
 }
 .info{
@@ -296,9 +311,9 @@ button:hover{
 </div>
 <div class="ctrl-bar">
   <div class="ctrl-group">
-    <button id="prevWeek">上一周</button>
+    <button id="prevWeek" title="上一周" class="week-nav">←</button>
     <span id="weekLabel"></span>
-    <button id="nextWeek">下一周</button>
+    <button id="nextWeek" title="下一周" class="week-nav">→</button>
   </div>
   <div class="ctrl-group">
     <label>默认上班:<span class="time-wrap"><input id="defStart" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" class="inp-default"><span class="time-step"><button type="button" class="step-up" title="+1 分钟"></button><button type="button" class="step-down" title="-1 分钟"></button></span></span></label>
@@ -308,8 +323,10 @@ button:hover{
     <label>目标日均(h):<input id="targetInput" type="number" step="0.1" min="0" max="24"></label>
   </div>
   <div class="ctrl-group">
-    <button id="resetWeek">重置本周</button>
-    <button id="exportCsv">导出CSV</button>
+    <button id="resetWeek" style="display:none">重置本周</button>
+    <button id="exportBackup" title="备份全部数据为 CSV，重装扩展后可用「恢复」找回">备份</button>
+    <button id="importBackup" title="从备份 CSV 恢复全部数据">恢复</button>
+    <input id="importFile" type="file" accept=".csv,text/csv" style="display:none">
   </div>
 </div>
 
@@ -321,7 +338,7 @@ button:hover{
       <th>上班</th>
       <th>下班</th>
       <th>状态</th>
-      <th>当日工时</th>
+      <th>工时</th>
       <th>操作</th>
     </tr>
   </thead>

@@ -477,22 +477,80 @@ async function render() {
     await saveAll(all);
     render();
   };
-  document.getElementById("exportCsv").onclick = async () => {
+  // ---- 备份/恢复：移除扩展会清掉其全部 storage（含 sync），重装前备份、装回后恢复即可找回历史数据 ----
+  // 备份为 CSV 文件：首列区分记录类型（备份头/设置/数据行），可用 Excel 打开查看
+  const BACKUP_VERSION = 1;
+  document.getElementById("exportBackup").onclick = async () => {
     const all = await loadAll();
-    const weekArr = weekDataFor(all, currentWeekKey);
-    const lines = [["日期", "星期", "上班", "下班", "状态", "工时"]];
-    for (const row of weekArr) {
-      const h = calcRow(row);
-      lines.push([row.date, row.week, row.start, row.end, row.status, h !== null ? fmtHour(h) : ""]);
+    const def = getDefaults(all);
+    const lines = [
+      ["OXT-TIMES备份", `版本${BACKUP_VERSION}`],
+      ["设置", "默认上班", def.start],
+      ["设置", "默认下班", def.end],
+      ["设置", "目标日均", limit1(Number(all.target ?? DEFAULT_TARGET) || 0)],
+      ["数据", "周一", "日期", "星期", "上班", "下班", "状态", "已改上班", "已改下班"]
+    ];
+    for (const [mon, arr] of Object.entries(all.weeks)) {
+      for (const row of arr) {
+        const t = row.touched ?? { start: true, end: true };
+        lines.push([
+          "数据", mon, row.date, row.week ?? "",
+          row.start ?? "", row.end ?? "", row.status ?? "normal",
+          t.start ? 1 : 0, t.end ? 1 : 0
+        ]);
+      }
     }
     const csv = lines.map(r => r.join(",")).join("\n");
     const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `ox-times-${currentWeekKey}.csv`;
+    a.download = `ox-times-backup-${dateKey(new Date())}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+  const importFileEl = document.getElementById("importFile");
+  document.getElementById("importBackup").onclick = () => importFileEl.click();
+  importFileEl.onchange = async () => {
+    const file = importFileEl.files[0];
+    importFileEl.value = ""; // 允许重复选择同一文件
+    if (!file) return;
+    // 解析 CSV：首列「备份头/设置/数据」区分记录类型；首行必须是备份头，避免把其它 CSV 误当备份
+    const text = await file.text();
+    const rows = text.replace(/^\uFEFF/, "").split(/\r?\n/).map(l => l.split(","));
+    const meta = { defaults: {}, target: DEFAULT_TARGET };
+    const weeks = {};
+    let valid = false;
+    for (const r of rows) {
+      if (!r[0]) continue;
+      if (r[0] === "OXT-TIMES备份" && r[1]?.startsWith("版本")) { valid = true; continue; }
+      if (!valid) continue;
+      if (r[0] === "设置") {
+        if (r[1] === "默认上班") meta.defaults.start = r[2];
+        else if (r[1] === "默认下班") meta.defaults.end = r[2];
+        else if (r[1] === "目标日均") meta.target = Number(r[2]);
+      } else if (r[0] === "数据" && /^\d{4}-\d{2}-\d{2}$/.test(r[1] ?? "")) {
+        const [_, mon, date, week, start, end, status, ts, te] = r;
+        (weeks[mon] ??= []).push({
+          date, week, status: status || "normal",
+          start, end,
+          touched: { start: ts === "1", end: te === "1" }
+        });
+      }
+    }
+    if (!valid) {
+      alert("备份文件不匹配：不是本扩展导出的 CSV 备份。");
+      return;
+    }
+    if (!confirm(`恢复将覆盖当前全部数据（${Object.keys(weeks).length} 周记录及设置），确认继续？`)) return;
+    // clear + set：完整替换为备份内容，现库中多余的周键一并清掉
+    await chrome.storage.sync.clear();
+    await chrome.storage.sync.set({
+      [META_KEY]: meta,
+      ...Object.fromEntries(Object.entries(weeks).map(([mon, arr]) => [weekStorageKey(mon), arr]))
+    });
+    currentWeekKey = weekKey(new Date());
+    render();
   };
 }
 
@@ -552,7 +610,7 @@ async function checkUpdate(current) {
     if (!latest || !isNewer(latest, current)) return;
     const a = document.createElement("a");
     a.className = "footer-link footer-update";
-    a.href = `https://github.com/${REPO}/releases/tag/${encodeURIComponent(latest)}`;
+    a.href = `https://github.com/${REPO}#-${encodeURIComponent("用户升级步骤")}`;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
     a.title = `发现新版本 ${latest}，点击前往下载更新`;
